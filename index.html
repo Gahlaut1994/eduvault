@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b67"><link rel="manifest" href="manifest.json"><title>EduVault Free</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><b>📚 EduVault</b><button id="langBtn">हिन्दी</button></header>
+<main>
+<section class="hero"><div><small>YOUR PERSONAL STUDY SPACE</small><h1>Learn. Organize. Achieve.</h1><p>Keep PDFs, videos, notes and progress together.</p></div><span>🎓</span></section>
+<section class="stats"><div><b id="total">0</b><small>Materials</small></div><div><b id="completed">0</b><small>Completed</small></div><div><b id="bookmarks">0</b><small>Bookmarks</small></div></section>
+<section class="panel"><h2>Add study material</h2><form id="addForm"><div class="grid">
+<label>Exam<input id="exam" required placeholder="UPPSC / GATE"></label><label>Subject<input id="subject" required placeholder="Thermodynamics"></label>
+<label>Topic<input id="topic" required placeholder="First law"></label><label>Title<input id="title" required></label>
+<label>Type<select id="type"><option>PDF</option><option>Video</option><option>Note</option><option>Link</option></select></label>
+<label>Attach PDF/video<input id="file" type="file" accept=".pdf,video/*"></label>
+<label class="wide">Video / web URL<input id="url" type="url" placeholder="https://..."></label>
+<label class="wide">Description / notes<textarea id="notes" rows="2"></textarea></label></div>
+<button class="primary">+ Add material</button><p class="hint">Local version: records and files stay in this browser on this device. Use a URL for large videos.</p></form></section>
+<section class="panel"><div class="heading"><h2>Study library</h2><input id="search" placeholder="Search exam, subject, topic..."></div>
+<div class="filters"><select id="examFilter"><option value="">All exams</option></select><select id="typeFilter"><option value="">All types</option><option>PDF</option><option>Video</option><option>Note</option><option>Link</option></select><select id="statusFilter"><option value="">All progress</option><option value="todo">Not started</option><option value="done">Completed</option><option value="saved">Bookmarked</option></select></div><div id="items"></div></section>
+<section class="panel"><h2>Quick revision notes</h2><textarea id="quickNotes" rows="4" placeholder="Write your revision notes..."></textarea><button id="saveNotes" class="secondary">Save notes</button><span id="noteStatus" class="hint"></span></section>
+<section class="panel"><h2>Backup & restore</h2><p class="hint">Export records to a JSON backup. Attachments are not included in the backup.</p><button id="export" class="secondary">Export backup</button><label class="secondary upload">Import backup<input id="import" type="file" accept="application/json"></label><button id="clear" class="danger">Clear all data</button></section>
+<footer>EduVault Free • No subscription • Browser storage</footer></main>
+<div id="viewer" hidden><div class="viewerHead"><b id="viewerTitle">Preview</b><button id="closeViewer">Close ✕</button></div><div id="viewerBody"></div></div>
+<script src="app.js"></script></body></html>
