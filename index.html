@@ -1,22 +1,31 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b67"><link rel="manifest" href="manifest.json"><title>EduVault Free</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<header><b>📚 EduVault</b><button id="langBtn">हिन्दी</button></header>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b67"><meta name="description" content="EduVault personal study library">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png">
+<title>EduVault Version 2</title><link rel="stylesheet" href="style.css">
+</head><body>
+<header><b>📚 EduVault <small>VERSION 2</small></b><div><button id="langBtn" class="outline">हिन्दी</button><button id="installBtn" class="outline" hidden>Install App</button></div></header>
 <main>
-<section class="hero"><div><small>YOUR PERSONAL STUDY SPACE</small><h1>Learn. Organize. Achieve.</h1><p>Keep PDFs, videos, notes and progress together.</p></div><span>🎓</span></section>
-<section class="stats"><div><b id="total">0</b><small>Materials</small></div><div><b id="completed">0</b><small>Completed</small></div><div><b id="bookmarks">0</b><small>Bookmarks</small></div></section>
-<section class="panel"><h2>Add study material</h2><form id="addForm"><div class="grid">
-<label>Exam<input id="exam" required placeholder="UPPSC / GATE"></label><label>Subject<input id="subject" required placeholder="Thermodynamics"></label>
-<label>Topic<input id="topic" required placeholder="First law"></label><label>Title<input id="title" required></label>
-<label>Type<select id="type"><option>PDF</option><option>Video</option><option>Note</option><option>Link</option></select></label>
-<label>Attach PDF/video<input id="file" type="file" accept=".pdf,video/*"></label>
-<label class="wide">Video / web URL<input id="url" type="url" placeholder="https://..."></label>
-<label class="wide">Description / notes<textarea id="notes" rows="2"></textarea></label></div>
-<button class="primary">+ Add material</button><p class="hint">Local version: records and files stay in this browser on this device. Use a URL for large videos.</p></form></section>
-<section class="panel"><div class="heading"><h2>Study library</h2><input id="search" placeholder="Search exam, subject, topic..."></div>
+<section class="hero"><div><small data-i="tagline">YOUR PERSONAL STUDY SPACE</small><h1 data-i="heroTitle">Learn. Organize. Achieve.</h1><p data-i="heroSub">Keep PDFs, videos, notes and progress together.</p></div><span>🎓</span></section>
+<section class="stats"><div><b id="total">0</b><small data-i="materials">Materials</small></div><div><b id="completed">0</b><small data-i="completed">Completed</small></div><div><b id="bookmarks">0</b><small data-i="bookmarks">Bookmarks</small></div></section>
+<section class="panel"><h2 data-i="addMaterial">Add study material</h2><form id="addForm"><div class="grid">
+<label><span data-i="exam">Exam</span><input id="exam" required placeholder="UPPSC / GATE"></label>
+<label><span data-i="subject">Subject</span><input id="subject" required placeholder="Thermodynamics"></label>
+<label><span data-i="topic">Topic</span><input id="topic" required placeholder="First law"></label>
+<label><span data-i="title">Title</span><input id="title" required></label>
+<label><span data-i="type">Type</span><select id="type"><option>PDF</option><option>Video</option><option>Note</option><option>Link</option></select></label>
+<label><span data-i="attach">Attach PDF/video</span><input id="file" type="file" accept=".pdf,application/pdf,video/*"></label>
+<label class="wide"><span data-i="url">Video / web URL</span><input id="url" type="url" placeholder="https://..."></label>
+<label class="wide"><span data-i="description">Description / notes</span><textarea id="notes" rows="2"></textarea></label></div>
+<button class="primary" data-i="addButton">+ Add material</button><p class="hint" data-i="localHint">Free local mode: materials stay in this browser on this device.</p></form></section>
+<section class="panel"><div class="heading"><h2 data-i="library">Study library</h2><input id="search" data-ph="searchPH" placeholder="Search exam, subject, topic..."></div>
 <div class="filters"><select id="examFilter"><option value="">All exams</option></select><select id="typeFilter"><option value="">All types</option><option>PDF</option><option>Video</option><option>Note</option><option>Link</option></select><select id="statusFilter"><option value="">All progress</option><option value="todo">Not started</option><option value="done">Completed</option><option value="saved">Bookmarked</option></select></div><div id="items"></div></section>
-<section class="panel"><h2>Quick revision notes</h2><textarea id="quickNotes" rows="4" placeholder="Write your revision notes..."></textarea><button id="saveNotes" class="secondary">Save notes</button><span id="noteStatus" class="hint"></span></section>
-<section class="panel"><h2>Backup & restore</h2><p class="hint">Export records to a JSON backup. Attachments are not included in the backup.</p><button id="export" class="secondary">Export backup</button><label class="secondary upload">Import backup<input id="import" type="file" accept="application/json"></label><button id="clear" class="danger">Clear all data</button></section>
-<footer>EduVault Free • No subscription • Browser storage</footer></main>
+<section class="panel"><h2 data-i="revision">Quick revision notes</h2><textarea id="quickNotes" rows="4" data-ph="revisionPH" placeholder="Write your revision notes..."></textarea><div class="row"><button id="saveNotes" class="secondary" data-i="saveNotes">Save notes</button><span id="noteStatus" class="hint"></span></div></section>
+<section class="panel"><h2 data-i="smartTools">Smart revision & quiz</h2><p class="hint" data-i="smartDesc">Create practice questions from your saved notes. This offline helper is not a cloud AI service.</p><textarea id="quizSource" rows="3" data-ph="quizPH" placeholder="Paste notes or a short topic explanation here..."></textarea><button id="makeQuiz" class="secondary" data-i="makeQuiz">Create practice quiz</button><div id="quizResult"></div></section>
+<section class="panel"><h2 data-i="backup">Backup & restore</h2><p class="hint" data-i="backupHint">Export records to JSON. Uploaded attachments are not included.</p><div class="row"><button id="export" class="secondary" data-i="export">Export backup</button><label class="secondary upload"><span data-i="import">Import backup</span><input id="import" type="file" accept="application/json"></label><button id="clear" class="danger" data-i="clear">Clear all data</button></div></section>
+<section class="panel"><h2 data-i="adminTitle">Admin approval (demo)</h2><p class="hint" data-i="adminHint">Approval is a local demo switch only. It is not secure multi-user admin access.</p><div id="adminInfo" class="hint"></div></section>
+<section class="panel"><h2 data-i="limits">Version 2 notes</h2><ul class="hint"><li data-i="limit1">Data is stored on this device/browser; it does not sync across team members.</li><li data-i="limit2">No real login, cloud database or secure admin roles are included.</li><li data-i="limit3">The quiz helper uses your pasted text; it is not connected to an AI model.</li></ul></section>
+<footer>EduVault Version 2 • Free local-first edition</footer></main>
 <div id="viewer" hidden><div class="viewerHead"><b id="viewerTitle">Preview</b><button id="closeViewer">Close ✕</button></div><div id="viewerBody"></div></div>
 <script src="app.js"></script></body></html>

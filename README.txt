@@ -1,28 +1,25 @@
-EDUVAULT FREE – FIRST WORKING STARTER BUILD
+EDUVAULT VERSION 2 — FREE LOCAL-FIRST PWA
 
-Run:
+INSTALL / UPDATE
 1. Extract this ZIP.
-2. Open index.html in Chrome/Edge. Basic local functions work without a server.
-3. For installable/offline PWA support, publish this folder on an HTTPS static host (e.g. GitHub Pages), then open the site in Chrome Android and choose Install app / Add to Home screen.
+2. Upload the CONTENTS of EduVault_Free_App to the ROOT of your existing GitHub repository (index.html must be at root).
+3. Commit changes to main. GitHub Pages will publish the update.
+4. Open https://YOUR-USERNAME.github.io/REPOSITORY-NAME/ in Chrome.
+5. Refresh twice or close/reopen. If an old version remains, Chrome > Settings > Site settings > All sites > your GitHub Pages site > Clear & reset, then reopen.
+6. Chrome menu > Install app. If Install is still unavailable, use Create shortcut.
 
-Included:
-- Responsive phone/laptop interface
-- Exam > Subject > Topic organization
-- Add PDF, video, notes and web links
-- PDF/video preview for uploaded files
-- Search and filters
-- Bookmarks and completion tracking
-- Local approval-status toggle (demo only)
-- Quick notes
-- JSON backup and restore
-- PWA manifest and service worker
+VERSION 2 FEATURES
+- Real Hindi/English interface toggle.
+- Improved PDF preview: in-app iframe plus Open PDF in new tab and Download PDF.
+- Video preview, search, filters, bookmarks, completion tracking.
+- Local approval demo.
+- Offline text-based practice prompt generator (not an AI service).
+- JSON backup/restore (uploaded attachments are not included).
+- PWA manifest, 192/512 app icons and updated service worker.
 
-Free-version limitations:
-- Data is stored locally in this browser/device, not synchronized to cloud or shared with a team.
-- Approval is a local demo toggle, not secure admin approval.
-- No user login, multi-user team access, AI notes or AI quizzes in this first build.
-- JSON backup does not include attached file contents. Keep originals separately.
-- Clearing browser data may erase your library; export backups regularly.
-- Browser file storage limits vary; use a URL for large videos.
-
-A shared 5–10 user version requires cloud authentication/database/storage (for example Supabase). Free service tiers have quotas and can change; AI usage may cost extra.
+IMPORTANT LIMITATIONS
+- Files and records remain in the current browser/device. They do not sync between users/devices.
+- Approval is a demo toggle, not secure admin authentication.
+- No cloud database, team login, or hosted AI notes/quizzes are included. These require a backend/service and may have costs.
+- Local attachments are not included in JSON backup. Keep originals separately.
+- Do not upload private study files to a public GitHub repository. GitHub Pages content is public.
