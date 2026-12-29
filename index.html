@@ -10,4 +10,112 @@
 <section id="notes" class="view"><div class="cols"><article class="panel"><h2 data-i="quickNotes">Quick notes</h2><label><span data-i="noteTitle">Note title</span><input id="noteTitleInput" placeholder="Chapter 1 revision"></label><label><span data-i="writeNotes">Write notes</span><textarea id="noteBody" rows="8" placeholder="Write or paste your study notes..."></textarea></label><button id="saveNote" class="primary" data-i="saveNote">Save note</button><div id="savedNotes" class="list"></div></article><article class="panel"><h2 data-i="quizMaker">Practice quiz maker</h2><p class="muted" data-i="quizHint">Paste your notes to generate revision prompts offline. This is not a connected AI service.</p><textarea id="quizSource" rows="7" placeholder="Paste study notes here..."></textarea><button id="makeQuiz" class="secondary" data-i="generate">Generate practice questions</button><div id="quizResult"></div><hr><h3 data-i="flashcards">Flashcards</h3><div class="form-grid"><label><span data-i="question">Question / Front</span><input id="flashQ"></label><label><span data-i="answer">Answer / Back</span><input id="flashA"></label></div><button id="addFlash" class="secondary" data-i="addFlash">Add flashcard</button><div id="flashList" class="list"></div></article></div></section>
 <section id="team" class="view"><article class="panel"><h2 data-i="teamWorkspace">Team workspace</h2><p class="muted" data-i="teamDesc">Version 3 includes a team-ready structure. Shared accounts and cloud sync require connecting a backend.</p><div class="notice"><b data-i="localWorkspace">Current workspace: This device only</b><p data-i="localWorkspaceDesc">Your current records are private to this browser. Other team members cannot see them yet.</p></div><h3 data-i="roles">Suggested team roles</h3><div class="role-grid"><div><b>Admin</b><p data-i="roleAdmin">Manage members, approve uploads and settings.</p></div><div><b>Faculty</b><p data-i="roleFaculty">Upload materials, create notes and quizzes.</p></div><div><b>Student</b><p data-i="roleStudent">View approved content, bookmark and track progress.</p></div></div><h3 data-i="approvalQueue">Approval queue</h3><div id="approvalList" class="list"></div></article><article class="panel"><h2 data-i="cloudSetup">Cloud setup checklist</h2><ol class="hint"><li data-i="cloud1">Create a free Firebase project.</li><li data-i="cloud2">Enable Email/Password Authentication.</li><li data-i="cloud3">Create Firestore Database and Storage.</li><li data-i="cloud4">Add secure role-based database rules before inviting members.</li><li data-i="cloud5">Add your Firebase web configuration to a future connected build.</li></ol><p class="warning" data-i="cloudWarning">Do not publish private keys or upload confidential documents to a public GitHub repository. Firebase web config is not a secret, but database security rules are essential.</p></article></section>
 <section id="settings" class="view"><article class="panel"><h2 data-i="backup">Backup & restore</h2><p class="muted" data-i="backupDesc">Export your records as JSON. Attachments are not included; keep original PDFs and videos separately.</p><div class="button-row"><button id="export" class="secondary" data-i="export">Export backup</button><label class="file-button"><span data-i="import">Import backup</span><input id="import" type="file" accept="application/json"></label><button id="clear" class="danger" data-i="clear">Clear all data</button></div></article><article class="panel"><h2 data-i="appInfo">App information</h2><p><b>EduVault Version 3.0</b></p><p class="muted" data-i="appInfoDesc">Free local-first PWA. Install from Chrome when the Install option appears.</p><p class="muted" data-i="privacy">Privacy: data stays in this browser unless you export it. No account or cloud upload is performed by this build.</p></article></section>
-<footer>EduVault V3 • Free Study Workspace</footer></main><div id="viewer" hidden><div class="viewer-head"><b id="viewerTitle">Preview</b><button id="closeViewer" class="ghost">✕</button></div><div id="viewerBody" class="viewer-body"></div></div><script src="app.js"></script></body></html>
+<footer>EduVault V3 • Free Study Workspace</footer></main><div id="viewer" hidden><div class="viewer-head"><b id="viewerTitle">Preview</b><button id="closeViewer" class="ghost">✕</button></div><div id="viewerBody" class="viewer-body"></div></div><script src="app.js"></script>
+<style>
+#eduLoginOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+#eduLoginBox {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 5px 25px #0002;
+}
+#eduLoginBox input, #eduLoginBox button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 16px;
+}
+#eduLoginBox button {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+#eduLoginMessage {
+  margin-top: 12px;
+  color: #dc2626;
+  font-size: 14px;
+}
+</style>
+
+<div id="eduLoginOverlay">
+  <div id="eduLoginBox">
+    <h2>EduVault Login</h2>
+    <p>Login to continue learning</p>
+
+    <form id="eduLoginForm">
+      <input id="eduEmail" type="email"
+        placeholder="Email Address" required>
+
+      <input id="eduPassword" type="password"
+        placeholder="Password" required>
+
+      <button type="submit" id="eduLoginButton">
+        Login
+      </button>
+    </form>
+
+    <div id="eduLoginMessage"></div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  auth,
+  loginUser,
+  logoutUser,
+  watchLogin
+} from "./firebase-auth.js";
+
+const overlay = document.getElementById("eduLoginOverlay");
+const form = document.getElementById("eduLoginForm");
+const message = document.getElementById("eduLoginMessage");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("eduEmail").value;
+  const password = document.getElementById("eduPassword").value;
+  const button = document.getElementById("eduLoginButton");
+
+  button.disabled = true;
+  button.textContent = "Logging in...";
+  message.textContent = "";
+
+  try {
+    const result = await loginUser(email, password);
+    message.style.color = "green";
+    message.textContent = "Login successful: " + result.role;
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Login";
+  }
+});
+
+watchLogin((user) => {
+  if (user) {
+    overlay.style.display = "none";
+  } else {
+    overlay.style.display = "flex";
+  }
+});
+</script>
+</body></html>
