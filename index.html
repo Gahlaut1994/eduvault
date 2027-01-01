@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142d4e"><meta name="description" content="EduVault Version 4 - Study management workspace"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><title>EduVault V3</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142d4e"><meta name="description" content="EduVault Version 4 - Study management workspace"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><title>EduVault V4</title><link rel="stylesheet" href="style.css"></head>
 <body><header class="top"><div class="brand">📚 <span>EduVault</span><small>VERSION 4</small></div><div class="top-actions"><span id="modeTag" class="pill">LOCAL MODE</span><button id="langBtn" class="ghost">हिन्दी</button><button id="installBtn" class="ghost" hidden>Install</button></div></header>
 <main><section class="hero"><div><div class="eyebrow" data-i="eyebrow">YOUR COMPLETE STUDY WORKSPACE</div><h1 data-i="hero">Learn smarter. Stay organized.</h1><p data-i="subhero">Your study materials, notes, tasks and progress in one place.</p></div><div class="hero-icon">🎓</div></section>
 <nav class="tabs" id="tabs"><button class="tab active" data-tab="dashboard" data-i="dashboard">Dashboard</button><button class="tab" data-tab="library" data-i="library">Library</button><button class="tab" data-tab="planner" data-i="planner">Study Planner</button><button class="tab" data-tab="notes" data-i="notes">Notes & Quiz</button><button class="tab" data-tab="team" data-i="team">Team & Admin</button><button class="tab" data-tab="settings" data-i="settings">Settings</button></nav>
@@ -55,67 +55,43 @@
 
 <div id="eduLoginOverlay">
   <div id="eduLoginBox">
-    <h2>EduVault Login</h2>
-    <p>Login to continue learning</p>
-
+    <h2>EduVault V4 Login</h2>
+    <p>Login or register a new student account</p>
     <form id="eduLoginForm">
-      <input id="eduEmail" type="email"
-        placeholder="Email Address" required>
-
-      <input id="eduPassword" type="password"
-        placeholder="Password" required>
-
-      <button type="submit" id="eduLoginButton">
-        Login
-      </button>
+      <input id="eduName" type="text" placeholder="Full name (for new student registration)">
+      <input id="eduEmail" type="email" placeholder="Email Address" required>
+      <input id="eduPassword" type="password" placeholder="Password (minimum 6 characters)" minlength="6" required>
+      <button type="submit" id="eduLoginButton">Login</button>
+      <button type="button" id="eduRegisterButton" style="background:#0f766e">Register as Student</button>
     </form>
-
     <div id="eduLoginMessage"></div>
   </div>
 </div>
-
 <script type="module">
-import {
-  auth,
-  loginUser,
-  logoutUser,
-  watchLogin
-} from "./firebase-auth.js";
-
-const overlay = document.getElementById("eduLoginOverlay");
-const form = document.getElementById("eduLoginForm");
-const message = document.getElementById("eduLoginMessage");
-
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const email = document.getElementById("eduEmail").value;
-  const password = document.getElementById("eduPassword").value;
-  const button = document.getElementById("eduLoginButton");
-
-  button.disabled = true;
-  button.textContent = "Logging in...";
-  message.textContent = "";
-
-  try {
-    const result = await loginUser(email, password);
-    message.style.color = "green";
-    message.textContent = "Login successful: " + result.role;
-  } catch (error) {
-    message.style.color = "red";
-    message.textContent = error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Login";
-  }
+import { loginUser, registerStudent, watchLogin } from "./firebase-auth.js";
+const overlay=document.getElementById("eduLoginOverlay");
+const form=document.getElementById("eduLoginForm");
+const message=document.getElementById("eduLoginMessage");
+const loginButton=document.getElementById("eduLoginButton");
+const registerButton=document.getElementById("eduRegisterButton");
+form.addEventListener("submit",async event=>{
+  event.preventDefault(); loginButton.disabled=true; loginButton.textContent="Logging in...";
+  message.textContent=""; message.style.color="#dc2626";
+  try { const result=await loginUser(document.getElementById("eduEmail").value,document.getElementById("eduPassword").value);
+    message.style.color="green"; message.textContent="Login successful.";
+  } catch(error) { message.textContent=error.message; }
+  finally { loginButton.disabled=false; loginButton.textContent="Login"; }
 });
-
-watchLogin((user) => {
-  if (user) {
-    overlay.style.display = "none";
-  } else {
-    overlay.style.display = "flex";
-  }
+registerButton.addEventListener("click",async()=>{
+  const name=document.getElementById("eduName").value.trim();
+  const email=document.getElementById("eduEmail").value.trim();
+  const password=document.getElementById("eduPassword").value;
+  if(!name||!email||password.length<6){message.textContent="Enter name, email and password (minimum 6 characters).";return;}
+  registerButton.disabled=true;registerButton.textContent="Registering...";
+  try { await registerStudent(name,email,password); message.style.color="green";message.textContent="Registration submitted. Admin approval is required before login."; }
+  catch(error){message.style.color="#dc2626";message.textContent=error.message;}
+  finally{registerButton.disabled=false;registerButton.textContent="Register as Student";}
 });
+watchLogin(user=>{overlay.style.display=user?"none":"flex";});
 </script>
 <script type="module" src="./v4-dashboard.js"></script></body></html>

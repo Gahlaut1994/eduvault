@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && userDoc().data.role == "admin"; }
+    function isApprovedFaculty() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && userDoc().data.role == "faculty" && userDoc().data.status == "approved"; }
+    function isApprovedMember() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && userDoc().data.status == "approved"; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == "student"
+        && request.resource.data.status == "pending";
+      allow update, delete: if isAdmin();
+    }
+    match /materials/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.status == "approved")
+        || (isApprovedFaculty() && resource.data.ownerId == request.auth.uid);
+      allow create: if isApprovedFaculty()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == "pending";
+      allow update: if isAdmin() || (isApprovedFaculty()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.status == "pending"
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == "pending");
+      allow delete: if isAdmin();
+    }
+    match /quizzes/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.status == "approved")
+        || (isApprovedFaculty() && resource.data.ownerId == request.auth.uid);
+      allow create: if isApprovedFaculty()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == "pending";
+      allow update: if isAdmin() || (isApprovedFaculty()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.status == "pending"
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == "pending");
+      allow delete: if isAdmin();
+    }
+    match /progress/{uid}/items/{id} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /bookmarks/{uid}/items/{id} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /notes/{uid}/items/{id} {
+      allow read, write: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

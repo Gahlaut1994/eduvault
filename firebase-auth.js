@@ -1,18 +1,9 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-import {
-  getFirestore,
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCJPRooi90Fgu4kWagZZWgnP5vn_H2NX04",
@@ -30,29 +21,32 @@ export const db = getFirestore(app);
 
 export async function loginUser(email, password) {
   const result = await signInWithEmailAndPassword(auth, email, password);
-  const user = result.user;
-
-  const userDoc = await getDoc(doc(db, "users", user.uid));
-
-  if (!userDoc.exists()) {
+  const snap = await getDoc(doc(db, "users", result.user.uid));
+  if (!snap.exists()) {
     await signOut(auth);
-    throw new Error("User profile not found.");
+    throw new Error("User profile not found. Ask Admin to register your account.");
   }
-
-  const role = userDoc.data().role;
-
-  if (!["admin", "faculty", "student"].includes(role)) {
+  const profile = snap.data();
+  if (!["admin", "faculty", "student"].includes(profile.role)) {
     await signOut(auth);
-    throw new Error("Invalid user role.");
+    throw new Error("Invalid account role. Contact Admin.");
   }
-
-  return { user, role };
+  if (profile.role !== "admin" && profile.status !== "approved") {
+    await signOut(auth);
+    throw new Error("Account status: " + (profile.status || "pending") + ". Please contact Admin.");
+  }
+  return { user: result.user, profile };
 }
 
-export function logoutUser() {
-  return signOut(auth);
+export async function registerStudent(name, email, password) {
+  const result = await createUserWithEmailAndPassword(auth, email, password);
+  await setDoc(doc(db, "users", result.user.uid), {
+    name: name.trim(), email: email.trim().toLowerCase(),
+    role: "student", status: "pending", createdAt: serverTimestamp()
+  });
+  await signOut(auth);
+  return result.user;
 }
 
-export function watchLogin(callback) {
-  return onAuthStateChanged(auth, callback);
-}
+export function logoutUser() { return signOut(auth); }
+export function watchLogin(callback) { return onAuthStateChanged(auth, callback); }

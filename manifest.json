@@ -1,1 +1,22 @@
-{"name":"EduVault Study Workspace","short_name":"EduVault","start_url":"./?v=3","scope":"./","display":"standalone","background_color":"#f3f6fb","theme_color":"#142d4e","description":"EduVault Version 3 study workspace","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "EduVault Study Workspace",
+  "short_name": "EduVault",
+  "start_url": "./?v=4",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#142d4e",
+  "description": "EduVault Version 4 study workspace",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
